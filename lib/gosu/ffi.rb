@@ -1,3 +1,5 @@
+# Low-level bindings to the C API of Gosu (see ffi/Gosu.h). Not part of the public interface.
+# @private
 module GosuFFI
   extend FFI::Library
 
