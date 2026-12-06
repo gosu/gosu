@@ -1,1 +1,6 @@
-rdoc/gosu.rb - README.md COPYING
+--no-private
+--exclude lib/gosu.rb
+--exclude lib/gosu/ffi.rb
+--exclude lib/gosu/preview.rb
+--exclude lib/gosu/compat.rb
+lib/**/*.rb - README.md COPYING

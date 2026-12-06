@@ -1,3 +1,4 @@
+# @private
 module GosuFFI
   # uint32
   constants = [
@@ -383,4 +384,141 @@ module GosuFFI
     flags |= WF_BORDERLESS if borderless
     flags
   end
+end
+
+module Gosu
+  # The following constants are created dynamically above. These definitions are only here for
+  # YARD, which cannot see them otherwise. To keep the documentation short, ranges of constants
+  # are written as e.g. KB_A…KB_Z; test_interface.rb unpacks those again.
+  #
+  # @!parse
+  #   # @!group Version and licenses
+  #
+  #   ##
+  #   # The first component of the version.
+  #   MAJOR_VERSION = :an_integer
+  #
+  #   ##
+  #   # The second component of the version.
+  #   MINOR_VERSION = :an_integer
+  #
+  #   ##
+  #   # The third component of the version.
+  #   POINT_VERSION = :an_integer
+  #
+  #   ##
+  #   # A version string of the form "0.1.2", "0.1.2.3" or "0.1.2pre4".
+  #   VERSION = :a_string
+  #
+  #   ##
+  #   # A block of legal copy that your game is obliged to display somewhere.
+  #   LICENSES = :a_string
+  #
+  #   # @!group Keyboard buttons
+  #
+  #   KB_0…KB_9 = :an_integer
+  #   KB_A…KB_Z = :an_integer
+  #   KB_APOSTROPHE = :an_integer
+  #   KB_BACKSLASH = :an_integer
+  #   KB_BACKSPACE = :an_integer
+  #   KB_BACKTICK = :an_integer
+  #   KB_COMMA = :an_integer
+  #   KB_DELETE = :an_integer
+  #   KB_DOWN = :an_integer
+  #   KB_END = :an_integer
+  #
+  #   KB_PRINT_SCREEN = :an_integer
+  #   KB_SCROLL_LOCK = :an_integer
+  #   KB_PAUSE = :an_integer
+  #
+  #   ##
+  #   # This is the key on the numpad.
+  #   KB_ENTER = :an_integer
+  #
+  #   KB_EQUALS = :an_integer
+  #   KB_ESCAPE = :an_integer
+  #   KB_F1…KB_F12 = :an_integer
+  #   KB_HOME = :an_integer
+  #   KB_INSERT = :an_integer
+  #   KB_ISO = :an_integer
+  #   KB_LEFT = :an_integer
+  #   KB_LEFT_ALT = :an_integer
+  #   KB_LEFT_BRACKET = :an_integer
+  #   KB_LEFT_CONTROL = :an_integer
+  #   KB_LEFT_META = :an_integer
+  #   KB_LEFT_SHIFT = :an_integer
+  #   KB_MINUS = :an_integer
+  #   KB_NUMPAD_0…KB_NUMPAD_9 = :an_integer
+  #   KB_NUMPAD_DELETE = :an_integer
+  #   KB_NUMPAD_DIVIDE = :an_integer
+  #   KB_NUMPAD_MINUS = :an_integer
+  #   KB_NUMPAD_MULTIPLY = :an_integer
+  #   KB_NUMPAD_PLUS = :an_integer
+  #   KB_PAGE_DOWN = :an_integer
+  #   KB_PAGE_UP = :an_integer
+  #   KB_PERIOD = :an_integer
+  #
+  #   ##
+  #   # This is the key above the right shift key.
+  #   KB_RETURN = :an_integer
+  #
+  #   KB_RIGHT = :an_integer
+  #   KB_RIGHT_ALT = :an_integer
+  #   KB_RIGHT_BRACKET = :an_integer
+  #   KB_RIGHT_CONTROL = :an_integer
+  #   KB_RIGHT_META = :an_integer
+  #   KB_RIGHT_SHIFT = :an_integer
+  #   KB_SEMICOLON = :an_integer
+  #   KB_SLASH = :an_integer
+  #   KB_CAPS_LOCK = :an_integer
+  #   KB_SPACE = :an_integer
+  #   KB_TAB = :an_integer
+  #   KB_UP = :an_integer
+  #
+  #   # @!group Mouse buttons
+  #
+  #   MS_LEFT = :an_integer
+  #   MS_MIDDLE = :an_integer
+  #   MS_RIGHT = :an_integer
+  #   MS_WHEEL_DOWN = :an_integer
+  #   MS_WHEEL_UP = :an_integer
+  #   MS_OTHER_0…MS_OTHER_7 = :an_integer
+  #
+  #   # @!group Gamepad buttons
+  #
+  #   GP_BUTTON_0…GP_BUTTON_15 = :an_integer
+  #   GP_LEFT_STICK_X_AXIS = :an_integer
+  #   GP_RIGHT_STICK_X_AXIS = :an_integer
+  #   GP_LEFT_STICK_Y_AXIS = :an_integer
+  #   GP_RIGHT_STICK_Y_AXIS = :an_integer
+  #   GP_LEFT_TRIGGER_AXIS = :an_integer
+  #   GP_RIGHT_TRIGGER_AXIS = :an_integer
+  #   GP_DPAD_DOWN = :an_integer
+  #   GP_DPAD_LEFT = :an_integer
+  #   GP_DPAD_RIGHT = :an_integer
+  #   GP_DPAD_UP = :an_integer
+  #   GP_DOWN = :an_integer
+  #   GP_LEFT = :an_integer
+  #   GP_RIGHT = :an_integer
+  #   GP_UP = :an_integer
+  #
+  #   # @!group Buttons of individual gamepads
+  #
+  #   GP_0_BUTTON_0…GP_3_BUTTON_15 = :an_integer
+  #   GP_0_LEFT_STICK_X_AXIS…GP_3_LEFT_STICK_X_AXIS = :an_integer
+  #   GP_0_RIGHT_STICK_X_AXIS…GP_3_RIGHT_STICK_X_AXIS = :an_integer
+  #   GP_0_LEFT_STICK_Y_AXIS…GP_3_LEFT_STICK_Y_AXIS = :an_integer
+  #   GP_0_RIGHT_STICK_Y_AXIS…GP_3_RIGHT_STICK_Y_AXIS = :an_integer
+  #   GP_0_LEFT_TRIGGER_AXIS…GP_3_LEFT_TRIGGER_AXIS = :an_integer
+  #   GP_0_RIGHT_TRIGGER_AXIS…GP_3_RIGHT_TRIGGER_AXIS = :an_integer
+  #   GP_0_DPAD_DOWN…GP_3_DPAD_DOWN = :an_integer
+  #   GP_0_DPAD_LEFT…GP_3_DPAD_LEFT = :an_integer
+  #   GP_0_DPAD_RIGHT…GP_3_DPAD_RIGHT = :an_integer
+  #   GP_0_DPAD_UP…GP_3_DPAD_UP = :an_integer
+  #   GP_0_DOWN…GP_3_DOWN = :an_integer
+  #   GP_0_LEFT…GP_3_LEFT = :an_integer
+  #   GP_0_RIGHT…GP_3_RIGHT = :an_integer
+  #   GP_0_UP…GP_3_UP = :an_integer
+  #
+  #   # @!endgroup
 end

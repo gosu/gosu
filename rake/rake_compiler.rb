@@ -25,9 +25,9 @@ EOS
   # Gosu source code including the Ruby interface (.cxx).
   s.files += Dir["{src,include,ffi}/**/*.{h,hpp,c,cpp}"] - ["src/WinMain.cpp"] + Dir["ext/**/*.def"]
   # RDoc/Yard setup.
-  s.files += Dir["README.md", "COPYING", "rdoc/gosu.rb", ".yardopts"]
-  s.rdoc_options += %w(-m README.md -x lib)
-  s.extra_rdoc_files = %w(README.md COPYING rdoc/gosu.rb)
+  s.files += Dir["README.md", "COPYING", ".yardopts"]
+  s.rdoc_options += %w(-m README.md)
+  s.extra_rdoc_files = %w(README.md COPYING)
 end
 
 Gem::PackageTask.new(GEM_SPEC).define

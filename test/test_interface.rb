@@ -1,28 +1,26 @@
 require_relative 'test_helper'
 
-# Make a backup of the Gosu modules and its helpers on Numeric.
-OrigGosu = Gosu
-Object.send :remove_const, :Gosu
-%w(gosu_to_radians radians_to_gosu degrees_to_radians radians_to_degrees).each do |helper|
-  Numeric.send :alias_method, :"orig_#{helper}", :"#{helper}"
-  Numeric.send :undef_method, :"#{helper}"
+require "yard"
+
+# Gosu's documentation lives in lib/ next to the implementation. Let YARD parse it so that we can
+# compare the documented interface with the real one.
+YARD::Registry.clear
+YARD::Logger.instance.level = YARD::Logger::ERROR
+# compat.rb is not part of the documentation (see .yardopts): It would override the documented methods.
+YARD.parse(Dir[File.expand_path("../lib/**/*.rb", __dir__)].reject { |file| file.end_with?("/compat.rb") })
+
+# Whether a YARD object or any of its parents (like the GosuFFI module or backward compatibility code)
+# is marked as @private.
+def private_object?(object)
+  object.is_a?(YARD::CodeObjects::Base) and (object.has_tag?(:private) or private_object?(object.namespace))
 end
 
-# Now load Gosu's documentation, a module that is only filled with method stubs, into GosuDocs.
-require_relative "../rdoc/gosu.rb"
-GosuDocs = Gosu
-Object.send :remove_const, :Gosu
-
-# And finally, restore the real Gosu module.
-Gosu = OrigGosu
-Object.send :remove_const, :OrigGosu
-%w(gosu_to_radians radians_to_gosu degrees_to_radians radians_to_degrees).each do |helper|
-  Numeric.send :undef_method, :"#{helper}"
-  Numeric.send :alias_method, :"#{helper}", :"orig_#{helper}"
-  Numeric.send :undef_method, :"orig_#{helper}"
+# Returns all YARD objects of the given type that are part of the documented interface.
+def documented(type)
+  YARD::Registry.all(type).reject { |object| object.visibility != :public or private_object?(object) }
 end
 
-# This undoes the hack in rdoc/gosu.rb where constants like :KB_F1…KB_F12 are defined to keep the
+# This undoes the hack in lib/gosu/constants.rb where constants like :KB_F1…KB_F12 are defined to keep the
 # generated rdoc short. Given this constant, it would return [:KB_F1, ..., :KB_F12].
 def unpack_range(constant)
   case constant
@@ -40,7 +38,9 @@ def unpack_range(constant)
 end
 
 class TestInterface < Minitest::Test
-  DOCUMENTED_CONSTANTS = GosuDocs.constants.map { |constant| unpack_range(constant) }.flatten
+  DOCUMENTED_CONSTANTS = (documented(:constant) + documented(:class) + documented(:module))
+                           .select { |object| object.namespace.path == "Gosu" }
+                           .map { |object| unpack_range(object.name) }.flatten
 
   def test_all_constants_exist
     DOCUMENTED_CONSTANTS.each do |constant|
@@ -74,30 +74,25 @@ class TestInterface < Minitest::Test
       next if constant =~ /Kb|Gp|Ms/ # backwards compatibility
       next if constant == :GOSU_COPYRIGHT_NOTICE # backwards compatibility
       next if constant == :DEPRECATION_STACKTRACE_LINES # implementation detail for backwards compatibility
-      next if constant == :ImmutableColor # implementation detail
       next if constant == :MAX_TEXTURE_SIZE # not sure if we still need this :/
-      
+
       assert DOCUMENTED_CONSTANTS.include?(constant), "Unexpected Gosu::#{constant}"
     end
   end
   
   def test_methods_exist
-    GosuDocs.constants.each do |constant|
-      doc_class = GosuDocs.const_get(constant)
-      next unless doc_class.is_a? Class
-      
-      real_class = Gosu.const_get(constant)
-      
-      doc_class.public_methods(false).each do |method|
-        assert real_class.public_methods.include?(method), "Gosu::#{constant}.#{method} missing"
-      end
-
-      doc_class.instance_methods(false).each do |method|
-        assert real_class.instance_methods.include?(method), "Gosu::#{constant}##{method} missing"
+    documented(:method).each do |object|
+      real_module = Object.const_get(object.namespace.path)
+      if object.constructor?
+        assert real_module.private_method_defined?(:initialize, false), "#{object.path} missing"
+      elsif object.scope == :class
+        assert real_module.respond_to?(object.name), "#{object.path} missing"
+      else
+        assert real_module.public_method_defined?(object.name), "#{object.path} missing"
       end
     end
   end
-  
+
   # Every string argument in Gosu must accept numbers and nil (= empty string) for backwards
   # compatibility.
   # https://www.reddit.com/r/gosu/comments/5t79pu/expected_argument_1_of_type_stdstring_const_but
