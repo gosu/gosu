@@ -275,6 +275,16 @@ GOSU_FFI_API double Gosu_axis(int id)
     });
 }
 
+GOSU_FFI_API void Gosu_current_touches(void function(void*, Gosu_Touch), void* data)
+{
+    Gosu_translate_exceptions([=] {
+        for (Gosu::Touch touch : Gosu::Input::current_touches()) {
+          Gosu_Touch t(touch.id, touch.x, touch.y, touch.pressure);
+          function(data, t);
+        }
+    });
+}
+
 GOSU_FFI_API const char* Gosu_clipboard()
 {
     thread_local std::string text;

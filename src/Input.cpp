@@ -35,6 +35,8 @@ static vector<shared_ptr<SDL_Joystick>> open_joysticks;
 static vector<shared_ptr<SDL_Gamepad>> open_game_controllers;
 // Stores joystick instance id or -1 if empty
 static array<int, Gosu::NUM_GAMEPADS> gamepad_slots = {-1, -1, -1, -1};
+// Touches currently being tracked
+static Gosu::Touches open_touches;
 
 struct Gosu::Input::Impl : private Gosu::Noncopyable
 {
@@ -79,6 +81,7 @@ struct Gosu::Input::Impl : private Gosu::Noncopyable
     {
         open_joysticks.clear();
         open_game_controllers.clear();
+        open_touches.clear();
 
         SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
     }
@@ -204,6 +207,26 @@ struct Gosu::Input::Impl : private Gosu::Noncopyable
                 touch.x = e->tfinger.x * window_width * mouse_scale_x + mouse_offset_x;
                 touch.y = e->tfinger.y * window_height * mouse_scale_y + mouse_offset_y;
                 touch.pressure = e->tfinger.pressure;
+
+                size_t open_touch_index = 0;
+                for (Touch &t : open_touches) {
+                  if (t.id == touch.id) {
+                    if (e->type == SDL_EVENT_FINGER_UP || e->type == SDL_EVENT_FINGER_CANCELED) {
+                      open_touches.erase(open_touches.begin() + open_touch_index);
+                    } else {
+                      t.x = touch.x;
+                      t.y = touch.y;
+                      t.pressure = touch.pressure;
+                    }
+
+                    break;
+                  }
+
+                  open_touch_index++;
+                }
+
+                if (e->type == SDL_EVENT_FINGER_DOWN)
+                  open_touches.emplace_back(touch);
 
                 enqueue_touch_event(touch, e->type);
                 break;
@@ -700,12 +723,9 @@ void Gosu::Input::set_mouse_factors(double scale_x, double scale_y,
     pimpl->mouse_offset_y = -black_bar_height;
 }
 
-const Gosu::Touches& Gosu::Input::current_touches() const
+const Gosu::Touches& Gosu::Input::current_touches()
 {
-    // We could use the SDL 2 touch API to implement this.
-
-    static Gosu::Touches none;
-    return none;
+    return open_touches;
 }
 
 double Gosu::Input::accelerometer_x() const

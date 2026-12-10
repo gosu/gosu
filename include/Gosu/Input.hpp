@@ -85,7 +85,11 @@ namespace Gosu
             double offset_x = 0, double offset_y = 0);
 
         //! Currently known touches.
-        const Touches& current_touches() const;
+        #ifdef GOSU_IS_IPHONE
+          const Touches& current_touches() const;
+        #else
+          static const Touches& current_touches();
+        #endif
 
         //! Accelerometer positions in all three dimensions (smoothened).
         //! Note: Not really deprecated, but temporarily defunct.

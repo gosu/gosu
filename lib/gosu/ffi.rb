@@ -70,6 +70,7 @@ module GosuFFI
   attach_function :Gosu_button_char_to_id, [:string], :uint32
   attach_function :Gosu_button_name, [:uint32], :string
   attach_function :Gosu_gamepad_name, [:uint32], :string
+  attach_function :Gosu_current_touches, [:_callback_with_touch, :pointer], :void
 
   attach_function :Gosu_clipboard, [], :string
   attach_function :Gosu_set_clipboard, [:string], :void
