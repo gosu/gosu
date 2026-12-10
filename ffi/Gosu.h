@@ -71,6 +71,7 @@ GOSU_FFI_API unsigned Gosu_button_char_to_id(const char* character);
 GOSU_FFI_API const char* Gosu_button_name(int id);
 GOSU_FFI_API const char* Gosu_gamepad_name(int id);
 GOSU_FFI_API double Gosu_axis(int id);
+GOSU_FFI_API void Gosu_current_touches(void function(void*, Gosu_Touch), void* data);
 
 // Clipboard
 GOSU_FFI_API const char* Gosu_clipboard();

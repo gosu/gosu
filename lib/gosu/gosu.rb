@@ -134,6 +134,13 @@ module Gosu
     GosuFFI.check_last_error(GosuFFI.Gosu_axis(id))
   end
 
+  module_function def current_touches
+    touches = []
+    callback = proc { |data, touch| touches << touch if touch }
+    GosuFFI.Gosu_current_touches(callback, nil)
+    GosuFFI.check_last_error(touches)
+  end
+
   module_function def button_id_to_char(id)
     GosuFFI.check_last_error(GosuFFI.Gosu_button_id_to_char(id))
   end
