@@ -18,6 +18,7 @@
 #include <Gosu/Input.hpp>
 #include <Gosu/Math.hpp>
 #include <Gosu/Platform.hpp>
+#include <Gosu/Shader.hpp>
 #include <Gosu/Text.hpp>
 #include <Gosu/TextInput.hpp>
 #include <Gosu/Timing.hpp>

@@ -70,37 +70,19 @@ class Gosu::RenderStateManager : private Gosu::RenderState, private Gosu::Noncop
 {
     void apply_transform() const
     {
-        glMatrixMode(GL_MODELVIEW);
-        glLoadIdentity();
-
-        #ifndef GOSU_IS_OPENGLES
-        glMultMatrixd(transform->matrix.data());
-        #else
-        // TODO: Ouch, should always use floats!
-        GLfloat matrix[16];
-        for (int i = 0; i < 16; ++i) {
-            matrix[i] = transform->matrix[i];
-        }
-        glMultMatrixf(matrix);
-        #endif
+      transform->matrix.data();
     }
 
 public:
     RenderStateManager()
     {
         apply_alpha_mode();
-        // Preserve previous MV matrix
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
     }
 
     ~RenderStateManager()
     {
         set_clip_rect(std::nullopt);
         set_texture(nullptr);
-        // Return to previous MV matrix
-        glMatrixMode(GL_MODELVIEW);
-        glPopMatrix();
     }
 
     void set_render_state(const RenderState& rs)

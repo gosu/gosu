@@ -13,6 +13,7 @@ namespace Gosu
     struct Rect;
     class Sample;
     class Song;
+    class Shader;
     class TextInput;
     struct Transform;
     class Viewport;

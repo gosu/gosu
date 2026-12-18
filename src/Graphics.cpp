@@ -58,29 +58,16 @@ struct Gosu::Viewport::Impl : private Gosu::Noncopyable
 #ifndef GOSU_IS_OPENGLES
     void begin_gl() // NOLINT(readability-convert-member-functions-to-static)
     {
-        glPushAttrib(GL_ALL_ATTRIB_BITS);
         glDisable(GL_BLEND);
-        // Reset the color to white to avoid surprises.
-        // https://www.libgosu.org/cgi-bin/mwf/topic_show.pl?pid=9115#pid9115
-        glColor4ubv(reinterpret_cast<const GLubyte*>(&Color::WHITE));
         while (glGetError() != GL_NO_ERROR)
             ;
     }
 
     void end_gl()
     {
-        glPopAttrib();
-
-        // Restore matrices.
         // TODO: Should be merged into RenderState and removed from Graphics.
 
-        glMatrixMode(GL_PROJECTION);
-        glLoadIdentity();
         glViewport(0, 0, static_cast<GLsizei>(phys_width), static_cast<GLsizei>(phys_height));
-        glOrtho(0, phys_width, phys_height, 0, -1, 1);
-
-        glMatrixMode(GL_MODELVIEW);
-        glLoadIdentity();
         glEnable(GL_BLEND);
     }
 #endif
@@ -96,8 +83,6 @@ Gosu::Viewport::Viewport(int phys_width, int phys_height)
 
     // TODO: Should be merged into RenderState and removed from Graphics.
     const OpenGLContext current_context;
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
     glEnable(GL_BLEND);
 
     set_physical_resolution(phys_width, phys_height);
@@ -265,27 +250,13 @@ Gosu::Image Gosu::render(int width, int height, const std::function<void()>& f,
 {
     const OpenGLContext current_context;
 
-    // Prepare for rendering at the requested size, but save the previous matrix and viewport.
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
+    // Prepare for rendering at the requested size, but save the previous viewport.
     GLint prev_viewport[4];
     glGetIntegerv(GL_VIEWPORT, prev_viewport);
     glViewport(0, 0, width, height);
-    // Note the flipped vertical axis in the glOrtho call, so we don't have to vertically
-    // flip the texture afterward.
-#ifdef GOSU_IS_OPENGLES
-    glOrthof(0, width, 0, height, -1, 1); // NOLINT(readability-suspicious-call-argument)
-#else
-    glOrtho(0, width, 0, height, -1, 1); // NOLINT(readability-suspicious-call-argument)
-#endif
 
     // This is the actual render-to-texture step.
     Image result = OffScreenTarget(width, height, image_flags).render([&] {
-#ifndef GOSU_IS_OPENGLES
-        glPushAttrib(GL_ALL_ATTRIB_BITS);
-        const auto pop_attributes = finally([] { glPopAttrib(); });
-#endif
         glClearColor(0, 0, 0, 0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_BLEND);
@@ -295,9 +266,7 @@ Gosu::Image Gosu::render(int width, int height, const std::function<void()>& f,
         queues.back().perform_draw_ops_and_code();
     });
 
-    // Restore previous matrix and glViewport.
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
+    // Restore previous viewport.
     glViewport(prev_viewport[0], prev_viewport[1], prev_viewport[2], prev_viewport[3]);
 
     return result;
@@ -396,16 +365,10 @@ void Gosu::Viewport::set_physical_resolution(int phys_width, int phys_height)
 {
     m_impl->phys_width = phys_width;
     m_impl->phys_height = phys_height;
+
     // TODO: Should be merged into RenderState and removed from Graphics.
     const OpenGLContext current_context;
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
     glViewport(0, 0, static_cast<GLsizei>(phys_width), static_cast<GLsizei>(phys_height));
-#ifdef GOSU_IS_OPENGLES
-    glOrthof(0, phys_width, phys_height, 0, -1, 1);
-#else
-    glOrtho(0, phys_width, phys_height, 0, -1, 1);
-#endif
 
     m_impl->update_base_transform();
 }
