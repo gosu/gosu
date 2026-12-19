@@ -65,13 +65,17 @@ class TestColor < Minitest::Test
 
   def test_dup_and_gl
     refute_equal Gosu::Color::BLACK.object_id, Gosu::Color::BLACK.dup.object_id
-    assert_equal 0xff00ff00, Gosu::Color::GREEN.gl
+    # Color#gl returns the RGBA bytes as they are stored in memory.
+    # Like reinterpret_cast<const std::uint8_t*>(&rgba) in ColorTests.cpp.
+    memory = FFI::MemoryPointer.new(:uint32)
+    memory.write_uint32(Gosu::Color.argb(0x12_345678).gl)
+    assert_equal [0x34, 0x56, 0x78, 0x12], memory.read_array_of_uint8(4)
   end
 
   # introduced by #316, requested by #333 (@shawn42)
   # this is not documented in rdoc/gosu.rb
   def test_alias
     assert Gosu::Color::AQUA.eql?(Gosu::Color::CYAN)
-    assert_equal Gosu::Color::AQUA.hash, Gosu::Color::AQUA.gl
+    assert_equal Gosu::Color::AQUA.hash, Gosu::Color::AQUA.to_i
   end
 end

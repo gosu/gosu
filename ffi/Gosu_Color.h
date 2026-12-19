@@ -25,7 +25,5 @@ GOSU_FFI_API uint32_t Gosu_Color_set_saturation(uint32_t color, double value);
 GOSU_FFI_API uint32_t Gosu_Color_set_value(uint32_t color, double value);
 
 GOSU_FFI_API uint32_t Gosu_Color_argb(uint32_t color);
-GOSU_FFI_API uint32_t Gosu_Color_bgr(uint32_t color);
-GOSU_FFI_API uint32_t Gosu_Color_abgr(uint32_t color);
 
 GOSU_FFI_API uint32_t Gosu_Color_gl(uint32_t color);

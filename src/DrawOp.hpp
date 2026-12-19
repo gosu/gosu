@@ -83,12 +83,12 @@ namespace Gosu
             for (int i = 0; i < 3; ++i) {
                 sprite_vertices[sprite_counter * 12 + i * 2 + 0] = vertices[i].x;
                 sprite_vertices[sprite_counter * 12 + i * 2 + 1] = vertices[i].y;
-                sprite_colors[sprite_counter * 6 + i]            = vertices[i].c.abgr();
+                sprite_colors[sprite_counter * 6 + i]            = vertices[i].c.gl();
             }
             for (int i = 0; i < 3; ++i) {
                 sprite_vertices[sprite_counter * 12 + 6 + i * 2 + 0] = vertices[i + 1].x;
                 sprite_vertices[sprite_counter * 12 + 6 + i * 2 + 1] = vertices[i + 1].y;
-                sprite_colors[sprite_counter * 6 + 3 + i]            = vertices[i + 1].c.abgr();
+                sprite_colors[sprite_counter * 6 + 3 + i]            = vertices[i + 1].c.gl();
             }
             
             ++sprite_counter;
@@ -150,7 +150,7 @@ namespace Gosu
                 result[i].vertices[0] = static_cast<float>(x);
                 result[i].vertices[1] = static_cast<float>(y);
                 result[i].vertices[2] = 0;
-                result[i].color       = vertex.c.abgr();
+                result[i].color       = vertex.c.gl();
             }
             RenderState va_render_state = render_state;
             va_render_state.transform   = 0;

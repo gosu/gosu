@@ -67,13 +67,6 @@ namespace Gosu
         /// Returns the color in 0xaarrggbb representation.
         std::uint32_t argb() const { return alpha << 24 | red << 16 | green << 8 | blue; }
 
-        /// Returns the color in 0xbbggrr representation. Useful for Win32 programming, as this
-        /// corresponds to the COLORREF type that can be created using the RGB() macro.
-        std::uint32_t bgr() const { return blue << 16 | green << 8 | red; }
-
-        /// Returns the color in 0xaabbggrr representation.
-        std::uint32_t abgr() const { return alpha << 24 | blue << 16 | green << 8 | red; }
-
         /// Returns the internal representation of the color (RGBA in memory).
         std::uint32_t gl() const { return std::bit_cast<std::uint32_t>(*this); }
 

@@ -60,11 +60,6 @@ module Gosu
   end
 end
 
-# These were useful for working with Direct3D and the Win32 API a long time ago,
-# there was never a real reason to have them available in Ruby.
-Gosu.deprecate Gosu::Color, :bgr, :none
-Gosu.deprecate Gosu::Color, :abgr, :none
-
 class Gosu::Color
   alias_method :initialize_without_rgb, :initialize
 
