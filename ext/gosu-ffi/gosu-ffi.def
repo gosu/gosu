@@ -16,10 +16,8 @@ Gosu_Channel_set_pan
 Gosu_Channel_set_speed
 Gosu_Channel_set_volume
 Gosu_Channel_stop
-Gosu_Color_abgr
 Gosu_Color_alpha
 Gosu_Color_argb
-Gosu_Color_bgr
 Gosu_Color_blue
 Gosu_Color_create
 Gosu_Color_create_argb

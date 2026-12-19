@@ -144,7 +144,7 @@ module Gosu
 
     def to_blob
       blob = GosuFFI.check_last_error(GosuFFI.Gosu_Image_to_blob(__pointer))
-      blob.read_string(width * height * Gosu::Color::SIZEOF)
+      blob.read_string(width * height * 4)
     end
 
     def subimage(left, top, width, height)

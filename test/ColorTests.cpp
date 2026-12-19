@@ -78,10 +78,6 @@ TEST_F(ColorTests, hsv_roundtrip)
 
 TEST_F(ColorTests, misc_functions)
 {
-    EXPECT_EQ(0x00'785634, Color(0x12'345678).bgr());
-
-    EXPECT_EQ(0x12'785634, Color(0x12'345678).abgr());
-
     EXPECT_EQ(0x12'345678, Color(0x12'345678).argb());
 
     const std::uint32_t rgba = Color(0x12345678).gl();

@@ -154,23 +154,9 @@ GOSU_FFI_API uint32_t Gosu_Color_argb(uint32_t color)
     });
 }
 
-GOSU_FFI_API uint32_t Gosu_Color_bgr(uint32_t color)
-{
-    return Gosu_translate_exceptions([=] {
-        return Gosu::Color{color}.bgr();
-    });
-}
-
-GOSU_FFI_API uint32_t Gosu_Color_abgr(uint32_t color)
-{
-    return Gosu_translate_exceptions([=] {
-        return Gosu::Color{color}.abgr();
-    });
-}
-
 GOSU_FFI_API uint32_t Gosu_Color_gl(uint32_t color)
 {
     return Gosu_translate_exceptions([=] {
-        return color;
+        return Gosu::Color(color).gl();
     });
 }

@@ -108,9 +108,8 @@ module GosuFFI
   attach_function :Gosu_Color_set_saturation, [:uint32, :double], :uint32
   attach_function :Gosu_Color_set_hue, [:uint32, :double], :uint32
 
-  attach_function :Gosu_Color_bgr, [:uint32], :uint32
-  attach_function :Gosu_Color_abgr, [:uint32], :uint32
   attach_function :Gosu_Color_argb, [:uint32], :uint32
+  attach_function :Gosu_Color_gl, [:uint32], :uint32
 
   attach_function :Gosu_Font_create, [:int, :string, :uint32, :uint32], :pointer
   attach_function :Gosu_Font_destroy, [:pointer], :void
@@ -249,7 +248,7 @@ module GosuFFI
   attach_function :Gosu_Window_set_text_input, [:pointer, :pointer], :void
 
   def self.color_to_uint32(color)
-    color.is_a?(Gosu::Color) ? color.gl : color
+    color.is_a?(Gosu::Color) ? color.to_i : color
   end
 
   def self.check_last_error(value = nil)

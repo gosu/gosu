@@ -2,10 +2,6 @@ module Gosu
   class Color
     include Comparable
 
-    # Gosu::Color is stored as an unsigned int in C
-    # this is used for {Gosu::Image#to_blob} and {Gosu::Image.from_blob}
-    SIZEOF = 4
-
     # The OpenGL texture format (always GL_RGBA) of {Gosu::Image#to_blob} and {Gosu::Image.from_blob}.
     GL_FORMAT = 0x1908
 
@@ -114,14 +110,6 @@ module Gosu
       @__color = GosuFFI.check_last_error(GosuFFI.Gosu_Color_set_hue(@__color, value % 360.0))
     end
 
-    def bgr
-      GosuFFI.check_last_error(GosuFFI.Gosu_Color_bgr(@__color))
-    end
-
-    def abgr
-      GosuFFI.check_last_error(GosuFFI.Gosu_Color_abgr(@__color))
-    end
-
     def argb
       GosuFFI.check_last_error(GosuFFI.Gosu_Color_argb(@__color))
     end
@@ -133,7 +121,7 @@ module Gosu
     end
 
     def gl
-      @__color
+      GosuFFI.check_last_error(GosuFFI.Gosu_Color_gl(@__color))
     end
 
     def to_i
@@ -150,7 +138,7 @@ module Gosu
       end
     end
 
-    alias hash gl
+    alias hash to_i
 
     def eql?(other)
       self == other
