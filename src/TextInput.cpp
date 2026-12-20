@@ -1,6 +1,7 @@
 #include <Gosu/Input.hpp>
 #include <Gosu/Platform.hpp>
 #include <Gosu/TextInput.hpp>
+#include <algorithm>
 #include <cctype>
 
 #ifndef GOSU_IS_IPHONE
@@ -171,7 +172,8 @@ unsigned Gosu::TextInput::caret_pos() const
 
 void Gosu::TextInput::set_caret_pos(unsigned caret_pos)
 {
-    m_impl->caret_pos = caret_pos;
+    m_impl->caret_pos
+        = static_cast<unsigned>(std::min<std::size_t>(caret_pos, m_impl->text.length()));
 }
 
 unsigned Gosu::TextInput::selection_start() const
@@ -181,7 +183,8 @@ unsigned Gosu::TextInput::selection_start() const
 
 void Gosu::TextInput::set_selection_start(unsigned selection_start)
 {
-    m_impl->selection_start = selection_start;
+    m_impl->selection_start
+        = static_cast<unsigned>(std::min<std::size_t>(selection_start, m_impl->text.length()));
 }
 
 #ifndef GOSU_IS_IPHONE
