@@ -30,3 +30,24 @@ TEST_F(FFITests, ImageNotFoundError)
     const std::string error_message = Gosu_last_error();
     ASSERT_NE(std::string::npos, error_message.find("/does/not/exist"));
 }
+
+TEST_F(FFITests, TextInputClamp)
+{
+    Gosu_TextInput* input = Gosu_TextInput_create();
+    ASSERT_NE(nullptr, input);
+
+    Gosu_TextInput_set_text(input, "abc");
+    Gosu_TextInput_set_caret_pos(input, -1);
+    ASSERT_EQ(3, Gosu_TextInput_caret_pos(input));
+    Gosu_TextInput_insert_text(input, "x");
+    ASSERT_STREQ("abcx", Gosu_TextInput_text(input));
+
+    Gosu_TextInput_set_text(input, "abc");
+    Gosu_TextInput_set_selection_start(input, -1);
+    ASSERT_EQ(3, Gosu_TextInput_selection_start(input));
+    Gosu_TextInput_insert_text(input, "y");
+    ASSERT_STREQ("abcy", Gosu_TextInput_text(input));
+
+    Gosu_TextInput_destroy(input);
+    ASSERT_EQ(nullptr, Gosu_last_error());
+}
