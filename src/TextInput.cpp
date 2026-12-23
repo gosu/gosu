@@ -182,8 +182,7 @@ unsigned Gosu::TextInput::selection_start() const
 
 void Gosu::TextInput::set_selection_start(unsigned selection_start)
 {
-    m_impl->selection_start
-        = static_cast<unsigned>(std::min<std::size_t>(selection_start, m_impl->text.length()));
+    m_impl->selection_start = std::min(selection_start, static_cast<unsigned>(m_impl->text.length()));
 }
 
 #ifndef GOSU_IS_IPHONE
