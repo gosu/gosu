@@ -80,3 +80,66 @@ TEST_F(TextTests, markup)
         = Gosu::load_image_file("test_text/text-markup-1.png");
     ASSERT_TRUE(visible_pixels_are_equal(centered, centered_expected));
 }
+
+TEST_F(TextTests, whitespace_only_lines)
+{
+    const std::string font = "media/daniel.ttf";
+
+    for (const auto align : {Gosu::AL_LEFT, Gosu::AL_RIGHT, Gosu::AL_CENTER, Gosu::AL_JUSTIFY}) {
+        const Gosu::Bitmap single_space = Gosu::layout_text(" ", font, 20, 0, 100, align);
+        ASSERT_EQ(single_space.width(), 100);
+        ASSERT_EQ(single_space.height(), 20);
+
+        const Gosu::Bitmap space_newline = Gosu::layout_text(" \n", font, 20, 0, 100, align);
+        ASSERT_EQ(space_newline.width(), 100);
+        ASSERT_EQ(space_newline.height(), 20);
+    }
+
+    const Gosu::Bitmap space_nl_space = Gosu::layout_text(" \n ", font, 20, 0, 100);
+    ASSERT_EQ(space_nl_space.width(), 100);
+    ASSERT_EQ(space_nl_space.height(), 40);
+
+    const Gosu::Bitmap leading_ws_line = Gosu::layout_text(" \nhello", font, 20, 0, 100);
+    const Gosu::Bitmap empty_leading_line = Gosu::layout_text("\nhello", font, 20, 0, 100);
+    ASSERT_TRUE(visible_pixels_are_equal(leading_ws_line, empty_leading_line));
+
+    const Gosu::Bitmap middle_ws_line = Gosu::layout_text("hello\n \nworld", font, 20, 0, 100);
+    const Gosu::Bitmap middle_empty_line = Gosu::layout_text("hello\n\nworld", font, 20, 0, 100);
+    ASSERT_TRUE(visible_pixels_are_equal(middle_ws_line, middle_empty_line));
+
+    const Gosu::Bitmap trailing_ws_line = Gosu::layout_text("hello\n ", font, 20, 0, 100);
+    ASSERT_EQ(trailing_ws_line.width(), 100);
+    ASSERT_EQ(trailing_ws_line.height(), 40);
+
+    const Gosu::Bitmap markup_space = Gosu::layout_markup("<b> </b>", font, 20, 0, 100);
+    ASSERT_EQ(markup_space.width(), 100);
+    ASSERT_EQ(markup_space.height(), 20);
+
+    const Gosu::Bitmap markup_space_nl = Gosu::layout_markup("<b> </b>\n", font, 20, 0, 100);
+    ASSERT_EQ(markup_space_nl.width(), 100);
+    ASSERT_EQ(markup_space_nl.height(), 20);
+
+    const Gosu::Bitmap unicode_space = Gosu::layout_text("\xE3\x80\x80", font, 20, 0, 100);
+    ASSERT_EQ(unicode_space.width(), 100);
+    ASSERT_EQ(unicode_space.height(), 20);
+
+    // Leading spaces that cause the next word to wrap should not insert a blank line.
+    const Gosu::Bitmap wrapped_indent = Gosu::layout_text("    hello", font, 20, 0, 50);
+    const Gosu::Bitmap unwrapped_word = Gosu::layout_text("hello", font, 20, 0, 50);
+    ASSERT_TRUE(visible_pixels_are_equal(wrapped_indent, unwrapped_word));
+
+    // Overflowing whitespace-only line with an explicit newline should preserve the line break.
+    const Gosu::Bitmap overflow_ws_nl
+        = Gosu::layout_text("                    \nhi", font, 20, 0, 10);
+    const Gosu::Bitmap overflow_nl = Gosu::layout_text("\nhi", font, 20, 0, 10);
+    ASSERT_TRUE(visible_pixels_are_equal(overflow_ws_nl, overflow_nl));
+
+    const Gosu::Bitmap zero_width_ws_nl = Gosu::layout_text(" \n", font, 20, 0, 0);
+    ASSERT_EQ(zero_width_ws_nl.width(), 0);
+    ASSERT_EQ(zero_width_ws_nl.height(), 20);
+
+    // Multiple words separated by overflowing whitespace and newline should not add an extra line.
+    const Gosu::Bitmap hi_ws_nl_hi = Gosu::layout_text("hi                    \nhi", font, 20, 0, 40);
+    const Gosu::Bitmap hi_nl_hi = Gosu::layout_text("hi\nhi", font, 20, 0, 40);
+    ASSERT_TRUE(visible_pixels_are_equal(hi_ws_nl_hi, hi_nl_hi));
+}
