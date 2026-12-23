@@ -4,12 +4,30 @@
 #include <Gosu/Platform.hpp>
 #include <Gosu/Utility.hpp>
 
-#if defined(GOSU_IS_IPHONE) || defined(GOSU_IS_OPENGLES)
+#if defined(GOSU_IS_IPHONE) && defined(GOSU_IS_OPENGLES)
 #include <OpenGLES/ES1/gl.h>
 #include <OpenGLES/ES1/glext.h>
+#elif defined(GOSU_IS_OPENGLES)
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengles2_gl2.h>
+#include <SDL3/SDL_opengles2_gl2ext.h>
 #else
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
+#endif
+
+#if defined(GOSU_IS_IPHONE) && defined(GOSU_IS_OPENGLES)
+#define GOSU_LOAD_GL_EXT(fn, type) static auto fn = fn##OES
+#define GOSU_GL_CONST(name) name##_OES
+#define GOSU_GL_DEPTH_COMPONENT GL_DEPTH_COMPONENT16_OES
+#else
+#define GOSU_LOAD_GL_EXT(fn, type)                                                                 \
+    static auto fn = reinterpret_cast<type>(SDL_GL_GetProcAddress(#fn));                           \
+    if ((fn) == nullptr) {                                                                         \
+        throw std::runtime_error("Unable to load " #fn);                                           \
+    }
+#define GOSU_GL_CONST(name) name
+#define GOSU_GL_DEPTH_COMPONENT GL_DEPTH_COMPONENT
 #endif
 
 #include <mutex>

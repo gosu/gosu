@@ -7,20 +7,6 @@
 #include <SDL3/SDL.h> // for SDL_GL_GetProcAddress
 #endif
 
-#ifdef GOSU_IS_OPENGLES
-#define GOSU_LOAD_GL_EXT(fn, type) static auto fn = fn##OES
-#define GOSU_GL_CONST(name) name##_OES
-#define GOSU_GL_DEPTH_COMPONENT GL_DEPTH_COMPONENT16_OES
-#else
-#define GOSU_LOAD_GL_EXT(fn, type)                                                                 \
-    static auto fn = reinterpret_cast<type>(SDL_GL_GetProcAddress(#fn));                           \
-    if ((fn) == nullptr) {                                                                         \
-        throw std::runtime_error("Unable to load " #fn);                                           \
-    }
-#define GOSU_GL_CONST(name) name
-#define GOSU_GL_DEPTH_COMPONENT GL_DEPTH_COMPONENT
-#endif
-
 Gosu::OffScreenTarget::OffScreenTarget(int width, int height, unsigned image_flags)
     : r_renderbuffer(static_cast<GLuint>(-1)),
       m_framebuffer(static_cast<GLuint>(-1))
