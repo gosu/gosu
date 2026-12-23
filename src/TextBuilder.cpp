@@ -49,15 +49,21 @@ void Gosu::TextBuilder::flush_current_line(EndOfLineReason reason)
         return;
     }
 
-    allocate_next_line();
-
     // Remove trailing whitespace so that justifying the text across the line works.
-    if (m_current_line.back().is_whitespace) {
+    while (!m_current_line.empty() && m_current_line.back().is_whitespace) {
         m_current_line.pop_back();
     }
 
-    // Shouldn't happen because the first word on a line should never be whitespace.
-    assert(!m_current_line.empty());
+    // A line can consist solely of whitespace when it is the first line or follows a newline.
+    if (m_current_line.empty()) {
+        m_current_line_width = 0;
+        if (reason != LINE_TOO_LONG) {
+            allocate_next_line();
+        }
+        return;
+    }
+
+    allocate_next_line();
 
     double words_width = 0, whitespace_width = 0;
     for (const auto& word : m_current_line) {
@@ -140,9 +146,14 @@ void Gosu::TextBuilder::feed_word(std::vector<FormattedString> word)
     if (m_current_line_width + new_word.width > m_result.width()) {
         // Can't fit it on the same line as before, so flush the last line before adding the word to
         // the next line.
+        const int lines_before = m_used_lines;
         flush_current_line(LINE_TOO_LONG);
 
         if (new_word.is_whitespace) {
+            // Preserve the explicit line break if no line was emitted above.
+            if (new_word.is_end_of_line && m_used_lines == lines_before) {
+                flush_current_line(END_OF_PARAGRAPH);
+            }
             // Do not wrap trailing whitespace onto the start of the next line - discard this word.
             return;
         }
