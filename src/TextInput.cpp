@@ -172,8 +172,7 @@ unsigned Gosu::TextInput::caret_pos() const
 
 void Gosu::TextInput::set_caret_pos(unsigned caret_pos)
 {
-    m_impl->caret_pos
-        = static_cast<unsigned>(std::min<std::size_t>(caret_pos, m_impl->text.length()));
+    m_impl->caret_pos = std::min(caret_pos, static_cast<unsigned>(m_impl->text.length()));
 }
 
 unsigned Gosu::TextInput::selection_start() const
