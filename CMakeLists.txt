@@ -24,18 +24,14 @@ if (WIN32)
     # Conveniently, using it also simplifies the use of Gosu from CMake / C++.
     # We define the SDL3::SDL3 target by hand to match find_package(SDL3) on Linux or macOS.
     # This needs to include the DLL so that $<TARGET_RUNTIME_DLLS> works.
+    # (MinGW can use the MSVC import library, too.)
     set(SDL3_BUNDLED_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/SDL)
     if (CMAKE_SIZEOF_VOID_P EQUAL 8)
-        set(SDL3_BUNDLED_LIB_DIR ${SDL3_BUNDLED_DIR}/lib/x64)
+        set(SDL3_BUNDLED_LIB ${SDL3_BUNDLED_DIR}/lib/x64/SDL3.lib)
         set(SDL3_BUNDLED_DLL ${CMAKE_CURRENT_SOURCE_DIR}/lib64/SDL3.dll)
     else ()
-        set(SDL3_BUNDLED_LIB_DIR ${SDL3_BUNDLED_DIR}/lib/x86)
+        set(SDL3_BUNDLED_LIB ${SDL3_BUNDLED_DIR}/lib/x86/SDL3.lib)
         set(SDL3_BUNDLED_DLL ${CMAKE_CURRENT_SOURCE_DIR}/lib/SDL3.dll)
-    endif ()
-    if (MSVC)
-        set(SDL3_BUNDLED_LIB ${SDL3_BUNDLED_LIB_DIR}/SDL3.lib)
-    else ()
-        set(SDL3_BUNDLED_LIB ${SDL3_BUNDLED_LIB_DIR}/libSDL3.dll.a)
     endif ()
 
     add_library(SDL3::SDL3 SHARED IMPORTED)

@@ -34,19 +34,9 @@ task :update_sdl do
 
     abort "No matching SDL release found" if selected_release.nil?
 
-    selected_assets = []
+    asset = selected_release[:assets].find { |a| a[:name].end_with?("-VC.zip") }
 
-    selected_assets << selected_release[:assets].find do |asset|
-      asset[:name].end_with?("-VC.zip")
-    end
-
-    selected_assets << selected_release[:assets].find do |asset|
-      asset[:name].end_with?("-mingw.zip")
-    end
-
-    abort "No matching assets found in SDL #{selected_release[:name]}" if selected_assets.empty?
-    selected_assets.each_with_index do |asset, i|
-      is_visual_c = i.zero?
+    if asset
       buffer = StringIO.new
 
       streamer = lambda do |chunk, remaining_bytes, total_bytes|
@@ -63,7 +53,7 @@ task :update_sdl do
       if response.status == 200
 
         # Remove SDL directory and stub /include and /lib directories
-        if is_visual_c
+        if buffer.size == asset[:size]
           puts "  Removing #{target_directory} directory..."
           FileUtils.remove_dir(target_directory) if Dir.exist?(target_directory)
 
@@ -72,10 +62,12 @@ task :update_sdl do
           FileUtils.mkdir_p("#{target_directory}/include/SDL3")
           FileUtils.mkdir_p("#{target_directory}/lib/x86")
           FileUtils.mkdir_p("#{target_directory}/lib/x64")
+        else
+          abort "Incomplete download: #{buffer.size} of #{asset[:size]} bytes"
         end
 
         Zip::File.open_buffer(buffer) do |zip_file|
-          if is_visual_c
+          if %w[x86/SDL3.lib x86/SDL3.dll x64/SDL3.lib x64/SDL3.dll].all? { |file| zip_file.glob("*/lib/#{file}").any? }
             puts "    Updating headers..."
             zip_file.glob("*/include/SDL3/**/*.h").each do |entry|
               File.write("#{target_directory}/include/SDL3/#{File.basename(entry.name)}", zip_file.read(entry))
@@ -95,28 +87,22 @@ task :update_sdl do
                 File.open("#{x64_dll_directory}/#{File.basename(entry.name)}", "wb") { |f| f.write zip_file.read(entry) }
               end
             end
-          else # mingw
-            puts "    Updating mingw SDL3.dll.a..."
-            zip_file.glob("*/i686*-mingw32/lib/libSDL3.dll.a").each do |entry|
-              pp entry.name
-              File.open("#{target_directory}/lib/x86/#{File.basename(entry.name)}", "wb") { |f| f.write zip_file.read(entry) }
-            end
-
-            zip_file.glob("*/x86_64*-mingw32/lib/libSDL3.dll.a").each do |entry|
-              pp entry.name
-              File.open("#{target_directory}/lib/x64/#{File.basename(entry.name)}", "wb") { |f| f.write zip_file.read(entry) }
-            end
+          else
+            abort "Could not find all .lib and .dll files in #{asset[:name]}"
           end
         end
+      else
+        abort "Unexpected HTTP status code: #{response.status}"
       end
+    else
+      abort "No matching asset found in SDL #{selected_release[:name]}"
     end
 
     puts "Updated SDL. Took: #{(Time.now - start_time).to_f.round(1)} seconds."
     puts
     puts
   else
-    puts "Unexpected HTTP status code: #{response.status}"
-    exit
+    abort "Unexpected HTTP status code: #{response.status}"
   end
 end
 
