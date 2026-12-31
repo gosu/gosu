@@ -20,7 +20,7 @@ EOS
   # Ruby source files plus DLLs (for Windows).
   s.files += Dir["{lib,lib64}/**/*.{rb,dll}"]
   # Gosu dependencies.
-  s.files += Dir["dependencies/**/*.{h,c,a}"]
+  s.files += Dir["dependencies/**/*.{h,c}"]
   s.add_dependency "ffi", "~> 1.12"
   # Gosu source code including the Ruby interface (.cxx).
   s.files += Dir["{src,include,ffi}/**/*.{h,hpp,c,cpp}"] - ["src/WinMain.cpp"] + Dir["ext/**/*.def"]
@@ -31,5 +31,8 @@ EOS
 end
 
 Gem::PackageTask.new(GEM_SPEC).define
+
+# This must come before the ExtensionTask so that the DEF file is updated before linking.
+task :compile => :deffile
 
 Rake::ExtensionTask.new("gosu-ffi", GEM_SPEC)

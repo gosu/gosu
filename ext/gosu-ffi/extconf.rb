@@ -48,9 +48,9 @@ if windows
   # Use the bundled version of SDL 3.
   $INCFLAGS << " -I$(srcdir)/../../dependencies/SDL/include"
   if RbConfig::CONFIG["arch"] =~ /x64-/
-    $LDFLAGS << "  -L$(srcdir)/../../dependencies/SDL/lib/x64"
+    $LDFLAGS << " -L$(srcdir)/../../lib64"
   else
-    $LDFLAGS << "  -L$(srcdir)/../../dependencies/SDL/lib/x86"
+    $LDFLAGS << " -L$(srcdir)/../../lib"
   end
   $LDFLAGS << " -lgdi32 -lwinmm -ldwmapi -lOpenGL32 -lSDL3"
   # Link libstdc++ statically to avoid having another DLL dependency when using Ocra.
