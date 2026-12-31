@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.22.1)
+cmake_minimum_required(VERSION 3.28.3)
 
 project(TextInput)
 
@@ -15,3 +15,9 @@ if (NOT TARGET Gosu::Gosu)
     find_package(Gosu REQUIRED)
 endif ()
 target_link_libraries(TextInputExample Gosu::Gosu)
+
+# Copy SDL3.dll next to the EXE so that Windows can find it (does nothing on other platforms).
+# https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#genex:TARGET_RUNTIME_DLLS
+add_custom_command(TARGET TextInputExample POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy -t $<TARGET_FILE_DIR:TextInputExample> $<TARGET_RUNTIME_DLLS:TextInputExample>
+        COMMAND_EXPAND_LISTS)

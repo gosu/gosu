@@ -23,11 +23,14 @@ if (WIN32)
     # This git repository bundles a copy of SDL3 so that the Ruby gem is self-contained.
     # Conveniently, using it also simplifies the use of Gosu from CMake / C++.
     # We define the SDL3::SDL3 target by hand to match find_package(SDL3) on Linux or macOS.
+    # This needs to include the DLL so that $<TARGET_RUNTIME_DLLS> works.
     set(SDL3_BUNDLED_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/SDL)
     if (CMAKE_SIZEOF_VOID_P EQUAL 8)
         set(SDL3_BUNDLED_LIB_DIR ${SDL3_BUNDLED_DIR}/lib/x64)
+        set(SDL3_BUNDLED_DLL ${CMAKE_CURRENT_SOURCE_DIR}/lib64/SDL3.dll)
     else ()
         set(SDL3_BUNDLED_LIB_DIR ${SDL3_BUNDLED_DIR}/lib/x86)
+        set(SDL3_BUNDLED_DLL ${CMAKE_CURRENT_SOURCE_DIR}/lib/SDL3.dll)
     endif ()
     if (MSVC)
         set(SDL3_BUNDLED_LIB ${SDL3_BUNDLED_LIB_DIR}/SDL3.lib)
@@ -35,10 +38,11 @@ if (WIN32)
         set(SDL3_BUNDLED_LIB ${SDL3_BUNDLED_LIB_DIR}/libSDL3.dll.a)
     endif ()
 
-    add_library(SDL3::SDL3 UNKNOWN IMPORTED)
+    add_library(SDL3::SDL3 SHARED IMPORTED)
     set_target_properties(SDL3::SDL3 PROPERTIES
             INTERFACE_INCLUDE_DIRECTORIES ${SDL3_BUNDLED_DIR}/include
-            IMPORTED_LOCATION ${SDL3_BUNDLED_LIB})
+            IMPORTED_IMPLIB ${SDL3_BUNDLED_LIB}
+            IMPORTED_LOCATION ${SDL3_BUNDLED_DLL})
 else ()
     # On Linux and macOS, we expect to find a system-wide installation of SDL3.
     find_package(SDL3 REQUIRED)
