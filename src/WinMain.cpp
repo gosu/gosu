@@ -1,63 +1,28 @@
 #include <Gosu/Platform.hpp>
 #if defined(GOSU_IS_WIN)
 
+#include <cstdlib> // for __argc, __argv
 #include <exception>
-#include <string>
-#include <vector>
 #include <windows.h>
-using namespace std;
 
-vector<string> split_cmd_line()
-{
-    vector<string> result;
-
-    const char* cmd_line = ::GetCommandLineA();
-
-    const char* arg_begin = nullptr;
-    bool is_quoted_arg = false;
-
-    while (*cmd_line) {
-        if (*cmd_line == '"') {
-            if (arg_begin == nullptr) {
-                arg_begin = cmd_line + 1;
-                is_quoted_arg = true;
-            }
-            else if (is_quoted_arg) {
-                result.push_back(string(arg_begin, cmd_line));
-                arg_begin = nullptr;
-            }
-        }
-        else if (!isspace((unsigned char)*cmd_line) && arg_begin == nullptr) {
-            arg_begin = cmd_line;
-            is_quoted_arg = false;
-        }
-        else if (isspace((unsigned char)*cmd_line) && arg_begin != nullptr && !is_quoted_arg) {
-            result.push_back(string(arg_begin, cmd_line + 1));
-            arg_begin = nullptr;
-        }
-        ++cmd_line;
-    }
-
-    if (arg_begin != 0) {
-        result.push_back(arg_begin);
-    }
-
-    return result;
-}
+// Opt into the modern look for message boxes:
+// https://learn.microsoft.com/en-us/windows/win32/controls/cookbook-overview
+#if defined(_MSC_VER)
+#pragma comment(linker, "\"/manifestdependency:type='win32' " \
+    "name='Microsoft.Windows.Common-Controls' version='6.0.0.0' " \
+    "processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+#endif
 
 int main(int argc, char* argv[]);
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
     try {
-        vector<string> arguments = split_cmd_line();
-        vector<char*> argv(arguments.size() + 1); // +1 for null termination
-        for (unsigned i = 0; i < argv.size(); ++i) {
-            argv[i] = const_cast<char*>(arguments[i].c_str());
-        }
-        return main(argv.size(), &argv[0]);
-    } catch (const exception& e) {
-        ::MessageBoxA(0, e.what(), "Uncaught Exception", MB_OK | MB_ICONERROR);
+        // The C runtime has already parsed the command line for us:
+        // https://learn.microsoft.com/en-us/cpp/c-runtime-library/argc-argv-wargv
+        return main(__argc, __argv);
+    } catch (const std::exception& e) {
+        ::MessageBoxA(0, e.what(), "Error", MB_OK | MB_ICONERROR);
         return EXIT_FAILURE;
     }
 }
