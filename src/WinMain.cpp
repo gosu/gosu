@@ -5,6 +5,14 @@
 #include <exception>
 #include <windows.h>
 
+// Opt into the modern look for message boxes:
+// https://learn.microsoft.com/en-us/windows/win32/controls/cookbook-overview
+#if defined(_MSC_VER)
+#pragma comment(linker, "\"/manifestdependency:type='win32' " \
+    "name='Microsoft.Windows.Common-Controls' version='6.0.0.0' " \
+    "processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+#endif
+
 int main(int argc, char* argv[]);
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
