@@ -18,6 +18,9 @@ namespace Gosu
     void al_initialize();
     bool al_initialized();
 
+    // Stops all sounds and the audio thread. Ruby/Gosu must call this before gosu-ffi is unloaded.
+    void al_shutdown();
+
     // Will initialize OpenAL if necessary.
     ALCcontext* al_context();
 

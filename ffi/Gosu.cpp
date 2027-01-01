@@ -16,6 +16,11 @@ GOSU_FFI_API const char* Gosu_last_error(void)
     return Gosu_internal_error().empty() ? nullptr : Gosu_internal_error().c_str();
 }
 
+GOSU_FFI_API void Gosu_shutdown_audio(void)
+{
+    Gosu::Song::force_shutdown();
+}
+
 GOSU_FFI_API void Gosu_gl_z(double z, void function(void*), void* data)
 {
     Gosu_translate_exceptions([=] {

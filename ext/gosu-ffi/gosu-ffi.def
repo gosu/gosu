@@ -458,6 +458,7 @@ Gosu_scale
 Gosu_screen_height
 Gosu_screen_width
 Gosu_set_clipboard
+Gosu_shutdown_audio
 Gosu_transform
 Gosu_translate
 Gosu_user_languages
