@@ -310,7 +310,20 @@ void Gosu::Song::set_volume(double volume)
 
 void Gosu::Song::update()
 {
-    if (current_song()) {
-        current_song()->m_impl->update();
+    if (Song* song = current_song()) {
+        song->m_impl->update();
     }
+}
+
+void Gosu::Song::force_shutdown()
+{
+    if (Song* song = current_song()) {
+        song->stop();
+    }
+
+    // The next line theoretically applies to Gosu::Sample as well. This method is nested inside
+    // Gosu::Song for symmetry with Gosu::Song::update. In the future, we will hopefully merge
+    // Sample and Song into a single Sound class, which then houses both methods.
+    // https://github.com/gosu/gosu/pull/441
+    al_shutdown();
 }

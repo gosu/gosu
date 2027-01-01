@@ -1,4 +1,7 @@
 #include "AudioImpl.hpp"
+#ifndef GOSU_IS_IPHONE
+#include <SDL3/SDL.h>
+#endif
 #include <stdexcept>
 #include <string>
 using namespace std;
@@ -24,8 +27,25 @@ void Gosu::al_initialize()
     alcMakeContextCurrent(_context);
     alGenSources(CHANNELS, _sources);
 
-    // Don't worry about ever closing the OpenAL device; it's hard to know when to clean up within
-    // the scope of a Ruby C extension. Let the operating system clean up after us.
+    // Don't worry about ever closing the OpenAL device in C++; it's hard to know when to clean up
+    // while DLLs are being unloaded. Let the operating system clean up after us.
+    // (Calling al_shutdown from a static destructor causes a deadlock on Windows.)
+}
+
+void Gosu::al_shutdown()
+{
+    if (!_device) return;
+
+    alcMakeContextCurrent(nullptr);
+    alcDestroyContext(_context);
+    if (!alcCloseDevice(_device)) {
+        // This fails while there are still any Samples or Songs, so stop the audio threads by hand.
+#ifndef GOSU_IS_IPHONE
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
+#endif
+    }
+    _context = nullptr;
+    _device = nullptr;
 }
 
 bool Gosu::al_initialized()

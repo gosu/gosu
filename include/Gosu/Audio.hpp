@@ -117,5 +117,9 @@ namespace Gosu
 
         /// Called every tick by Window to feed new audio data to OpenAL.
         static void update();
+
+        /// Stops the current songs and unloads as much of the audio subsystem as possible.
+        /// This is public to resolve order-of-finalization issues in Ruby's FFI library.
+        static void force_shutdown();
     };
 }

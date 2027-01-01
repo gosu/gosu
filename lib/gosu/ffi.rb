@@ -72,6 +72,7 @@ module GosuFFI
   attach_function :Gosu_available_height, [:pointer], :uint32
 
   attach_function :Gosu_last_error, [], :string
+  attach_function :Gosu_shutdown_audio, [], :void
 
   attach_function :Gosu_version, [], :string
   attach_function :Gosu_licenses, [], :string
@@ -268,3 +269,7 @@ module GosuFFI
     end
   end
 end
+
+# Ensure that all audio background threads are stopped before the FFI library is unloaded.
+# (We cannot use at_exit because Minitest uses it for test execution.)
+ObjectSpace.define_finalizer(GosuFFI) { GosuFFI.Gosu_shutdown_audio }
